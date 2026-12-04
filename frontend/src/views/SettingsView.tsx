@@ -2,6 +2,7 @@ import { KeyRound, LockKeyhole, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import { type AppProps } from '../app/useAppState';
 import { Button, Badge } from '../components/ui';
+import { McpAccess } from '../components/McpAccess';
 import { fmt, bytes } from '../format';
 
 export function SettingsView({ app }: AppProps) {
@@ -44,6 +45,7 @@ export function SettingsView({ app }: AppProps) {
           </Button>
         </div>
       </section>
+      <McpAccess app={app} />
       {isAdmin && (
         <section className="panel">
           <div className="panel-header">
