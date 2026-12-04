@@ -27,6 +27,7 @@ def test_legacy_database_without_history_is_stamped_not_recreated(tmp_path):
     with db.begin() as connection:
         # Columns added after the baseline did not exist in create_all installations.
         connection.exec_driver_sql('ALTER TABLE instances DROP COLUMN applied_document')
+        connection.exec_driver_sql('DROP TABLE api_tokens')
         connection.exec_driver_sql(
             "INSERT INTO users (username, password_hash, role, must_change_password, created_at) VALUES ('keep', 'x', 'admin', 0, '2026-01-01')"
         )

@@ -142,6 +142,10 @@ Für eine neue Konfiguration ohne Import erzeugt der grafische Editor die vollst
 
 Rollback: in der Versionshistorie **Wiederherstellen** wählen. Der Anwenden-Dialog zeigt den Unterschied zur aktiven Konfiguration und spielt die Version nach Bestätigung ein. **Als Entwurf laden** öffnet die Version stattdessen im Editor. Dadurch werden auch zwischenzeitliche externe Änderungen erkannt. Bei unbekanntem Status zuerst aktive Konfiguration und Dienst prüfen; nicht blind erneut anwenden.
 
+## KI-Zugriff (MCP)
+
+Unter `/mcp` steht ein MCP-Server für KI-Assistenten bereit. Er liest Server, bearbeitet Regeln, Proxy Hosts und Zugriffsprofile im Entwurf, zeigt eine Vorschau mit HAProxy-Prüfung und darf die Konfiguration anwenden, wenn der Token das erlaubt. Tokens legst du unter **Einstellungen → KI-Zugriff (MCP)** an; sie übernehmen die Rolle deines Kontos. Details: [docs/MCP.md](docs/MCP.md).
+
 ## Daten und Sicherungen
 
 MariaDB enthält Benutzer, verschlüsselte Agent-Tokens, Sitzungen, Instanzentwürfe, Konfigurationsversionen, Statistiken und Audit-Einträge. Raw-Konfigurationen können anwendungsspezifische Geheimnisse enthalten; Datenbankzugriff entsprechend beschränken.

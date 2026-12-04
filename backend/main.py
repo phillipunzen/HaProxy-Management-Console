@@ -14,6 +14,7 @@ from backend import migrations as database_migrations
 from backend.settings import settings
 from backend.core import APP_VERSION, AgentUpdateRequired, admin, audit, current_user, operator, ph
 from backend.routes import auth, agents, instances, configuration, monitoring, certificates, checks, https
+from backend import mcp_server
 
 # Re-exported for scripts and tests that address the application module directly.
 import httpx  # noqa: F401,E402
@@ -64,7 +65,7 @@ async def validation_error(request, error):
 
 app.include_router(basic_auth_api.router(admin, operator, audit))
 app.include_router(infrastructures.router(current_user, admin, audit))
-for module in (auth, agents, instances, configuration, monitoring, certificates, checks, https):
+for module in (auth, agents, instances, configuration, monitoring, certificates, checks, https, mcp_server):
     app.include_router(module.router)
 collect_metrics = monitoring.collect_metrics  # used by tests and scripts
 
@@ -95,7 +96,7 @@ async def security_headers(request, call_next):
     response.headers['Content-Security-Policy'] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
-    if request.url.path.startswith('/api'):
+    if request.url.path.startswith('/api') or request.url.path == '/mcp':
         response.headers['Cache-Control'] = 'no-store'
     elif response.headers.get('content-type', '').startswith('text/html'):
         response.headers['Cache-Control'] = 'no-cache'
