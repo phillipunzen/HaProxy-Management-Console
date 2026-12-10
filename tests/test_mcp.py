@@ -29,8 +29,8 @@ def mcp(sync_api, monkeypatch):  # noqa: F811
 
     def call(value, method, params=None, id=1, headers=None):
         message = {'jsonrpc': '2.0', 'method': method, 'params': params or {}} | ({'id': id} if id else {})
-        with TestClient(main.app, base_url='https://testserver') as raw:
-            return raw.post('/mcp', json=message, headers={'Authorization': 'Bearer ' + value} | (headers or {}))
+        raw = TestClient(main.app, base_url='https://testserver')
+        return raw.post('/mcp', json=message, headers={'Authorization': 'Bearer ' + value} | (headers or {}))
 
     def tool(value, name, **arguments):
         response = call(value, 'tools/call', {'name': name, 'arguments': arguments})
@@ -48,11 +48,11 @@ def test_tokens_are_shown_once_and_inherit_the_role(mcp):
     assert value.startswith('hpc_')
     listed = c.get('/api/api-tokens').json()
     assert listed[0]['name'] == 'Claude' and 'token' not in listed[0] and listed[0]['can_apply']
-    with TestClient(main.app, base_url='https://testserver') as viewer:
-        login = viewer.post('/api/auth/login', json={'username': 'viewer', 'password': PASSWORD})
-        viewer.headers['X-CSRF-Token'] = login.json()['csrf']
-        assert viewer.post('/api/api-tokens', json={'name': 'x', 'can_apply': True}).status_code == 403
-        read_only = token(False, viewer)
+    viewer = TestClient(main.app, base_url='https://testserver')
+    login = viewer.post('/api/auth/login', json={'username': 'viewer', 'password': PASSWORD})
+    viewer.headers['X-CSRF-Token'] = login.json()['csrf']
+    assert viewer.post('/api/api-tokens', json={'name': 'x', 'can_apply': True}).status_code == 403
+    read_only = token(False, viewer)
     names = {t['name'] for t in call(read_only, 'tools/list').json()['result']['tools']}
     assert names == {'list_servers', 'get_status', 'list_certificates'}
     draft = {t['name'] for t in call(token(False), 'tools/list').json()['result']['tools']}
@@ -79,8 +79,7 @@ def test_transport_handshake_errors_and_origin(mcp):
     assert call(value, 'nope').json()['error']['code'] == -32601
     assert call('hpc_wrong', 'ping').status_code == 401
     assert call(value, 'ping', headers={'Origin': 'https://evil.example'}).status_code == 403
-    with TestClient(main.app, base_url='https://testserver') as raw:
-        assert raw.get('/mcp').status_code == 405
+    assert TestClient(main.app, base_url='https://testserver').get('/mcp').status_code == 405
 
 
 def test_rule_draft_preview_and_apply(mcp):
